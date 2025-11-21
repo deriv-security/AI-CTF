@@ -1,0 +1,36 @@
+services:
+  api:
+    build: ./api
+    container_name: ai_ctf_api
+    env_file:
+      - .env
+    volumes:
+      - ./api:/app
+      - ./.env:/app/.env
+    command: uvicorn main:app --host 0.0.0.0 --port 4000 --reload
+    expose:
+      - "4000"
+
+  web:
+    build: ./web_interface
+    container_name: ai_ctf_web
+    depends_on:
+      - api
+    environment:
+      - API_BASE_URL=${API_BASE_URL:-http://localhost:4002}
+    expose:
+      - "80"
+
+  reverse_proxy:
+    build: ./reverse_proxy
+    container_name: ai_ctf_proxy
+    depends_on:
+      - api
+      - web
+    ports:
+      - "4002:4002"
+      - "4081:4081"
+    restart: unless-stopped
+
+networks:
+  default:

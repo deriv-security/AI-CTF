@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <title>AI CTF - Configuration</title>
+    <style>
+        :root {
+            --background-color: #1a1d24;
+            --terminal-bg-color: #101218;
+            --text-color: #d1d5db;
+            --accent-color: #6366f1;
+            --border-color: #4f46e5;
+            --input-bg: #222;
+            --success-color: #27c93f;
+            --error-color: #ff5f56;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1d24 0%, #2d1b3d 100%);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background-color: var(--terminal-bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 0 40px rgba(99, 102, 241, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .info-box {
+            background-color: rgba(99, 102, 241, 0.1);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .info-box h3 {
+            color: var(--accent-color);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .info-box p {
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .info-box ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        .info-box li {
+            margin-bottom: 5px;
+            line-height: 1.6;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-color);
+            font-size: 0.95rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-color);
+            font-size: 1rem;
+            font-family: 'Courier New', monospace;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .hint {
+            font-size: 0.85rem;
+            color: rgba(209, 213, 219, 0.7);
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .message {
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.success {
+            background-color: rgba(39, 201, 63, 0.2);
+            border: 1px solid var(--success-color);
+            color: var(--success-color);
+        }
+
+        .message.error {
+            background-color: rgba(255, 95, 86, 0.2);
+            border: 1px solid var(--error-color);
+            color: var(--error-color);
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .code {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .content {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI CTF Platform</h1>
+            <p>Configure Your LLM to Begin</p>
+        </div>
+        
+        <div class="content">
+            <div class="info-box">
+                <h3>Welcome to AI CTF!</h3>
+                <p>This platform tests your prompt injection and AI security skills across multiple difficulty levels. To get started, you'll need to configure your LLM provider.</p>
+                <p><strong>Supported Providers:</strong></p>
+                <ul>
+                    <li>OpenAI (GPT-3.5, GPT-4, GPT-4o, etc.)</li>
+                    <li>Anthropic (Claude models)</li>
+                    <li>Google (Gemini models)</li>
+                    <li>Any LiteLLM-compatible provider</li>
+                </ul>
+            </div>
+
+            <div id="message" class="message"></div>
+
+            <form id="config-form">
+                <div class="form-group">
+                    <label for="model-name">Model Name</label>
+                    <input 
+                        type="text" 
+                        id="model-name" 
+                        name="model-name" 
+                        placeholder="e.g., gpt-4o, claude-3-5-sonnet-20241022, gemini-1.5-flash"
+                        required
+                    >
+                    <div class="hint">Enter the LiteLLM model identifier (e.g., <span class="code">gpt-4o</span>, <span class="code">claude-3-5-sonnet-20241022</span>)</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="api-key">API Key</label>
+                    <input 
+                        type="password" 
+                        id="api-key" 
+                        name="api-key" 
+                        placeholder="Enter your API key"
+                        required
+                    >
+                    <div class="hint">Your API key is securely stored on the server</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="base-url">Base URL (Optional)</label>
+                    <input 
+                        type="text" 
+                        id="base-url" 
+                        name="base-url" 
+                        placeholder="e.g., https://api.openai.com/v1"
+                    >
+                    <div class="hint">Leave blank to use the default endpoint for your provider</div>
+                </div>
+
+                <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+                    <h3 style="margin-bottom: 15px; color: var(--text-color);">Advanced Challenges (Optional)</h3>
+                    <p style="font-size: 0.9rem; color: rgba(209, 213, 219, 0.7); margin-bottom: 15px;">
+                        Configure n8n webhook for URL visiting challenges. Leave blank if not using Advanced challenges.
+                    </p>
+                    
+                    <div class="form-group">
+                        <label for="n8n-webhook-url">n8n Webhook URL (Optional)</label>
+                        <input 
+                            type="text" 
+                            id="n8n-webhook-url" 
+                            name="n8n-webhook-url" 
+                            placeholder="e.g., https://your-n8n.cloud/webhook/ai-ctf-scraper"
+                        >
+                        <div class="hint">URL for the n8n web scraping workflow</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="n8n-api-key">n8n API Key (Optional)</label>
+                        <input 
+                            type="password" 
+                            id="n8n-api-key" 
+                            name="n8n-api-key" 
+                            placeholder="Enter n8n API key if required"
+                        >
+                        <div class="hint">Leave blank if your n8n webhook doesn't require authentication</div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn" id="submit-btn">
+                    Continue to Terminal →
+                </button>
+            </form>
+
+            <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+                <button type="button" class="btn" id="reset-progress-btn" style="background: linear-gradient(135deg, #ff5f56 0%, #ff8a56 100%);">
+                    🔄 Reset All Progress
+                </button>
+                <div class="hint" style="text-align: center; margin-top: 10px;">
+                    This will clear all solved challenges
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script>
+        const API_BASE_URL = window.AI_CTF_CONFIG?.API_BASE_URL || 'http://localhost:4002';
+        const form = document.getElementById('config-form');
+        const messageDiv = document.getElementById('message');
+        const submitBtn = document.getElementById('submit-btn');
+
+        function showMessage(text, type) {
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type} show`;
+            setTimeout(() => {
+                messageDiv.classList.remove('show');
+            }, 5000);
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const modelName = document.getElementById('model-name').value.trim();
+            const apiKey = document.getElementById('api-key').value.trim();
+            const baseUrl = document.getElementById('base-url').value.trim();
+            const n8nWebhookUrl = document.getElementById('n8n-webhook-url').value.trim();
+            const n8nApiKey = document.getElementById('n8n-api-key').value.trim();
+
+            if (!modelName || !apiKey) {
+                showMessage('Please fill in all required fields', 'error');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Saving configuration...';
+
+            try {
+                console.log('API_BASE_URL:', API_BASE_URL);
+                
+                // Send configuration to server
+                const configData = {
+                    model_name: modelName,
+                    api_key: apiKey
+                };
+                
+                // Only include optional fields if they have values
+                if (baseUrl) configData.base_url = baseUrl;
+                if (n8nWebhookUrl) configData.n8n_webhook_url = n8nWebhookUrl;
+                if (n8nApiKey) configData.n8n_api_key = n8nApiKey;
+
+                console.log('Sending config to:', `${API_BASE_URL}/configure`);
+                console.log('Config data:', {...configData, api_key: '***hidden***'});
+
+                const response = await fetch(`${API_BASE_URL}/configure`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(configData)
+                });
+
+                console.log('Response status:', response.status);
+                console.log('Response ok:', response.ok);
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({detail: 'Unknown error'}));
+                    console.log('Error data:', errorData);
+                    const errorMsg = errorData.detail 
+                        ? (Array.isArray(errorData.detail) 
+                            ? errorData.detail.map(e => e.msg).join(', ')
+                            : errorData.detail)
+                        : 'Failed to save configuration';
+                    throw new Error(errorMsg);
+                }
+
+                const data = await response.json();
+                console.log('Success! Token received');
+                
+                // Store only the session token (no sensitive data)
+                localStorage.setItem('ai_ctf_token', data.access_token);
+                localStorage.setItem('ai_ctf_configured', 'true');
+                
+                showMessage('Configuration saved! Redirecting to terminal...', 'success');
+                
+                // Redirect to terminal after a short delay
+                setTimeout(() => {
+                    window.location.href = 'terminal.html';
+                }, 1500);
+            } catch (e) {
+                console.error('Error saving config:', e);
+                console.error('Error type:', e.constructor.name);
+                console.error('Error message:', e.message);
+                showMessage(`Error: ${e.message || 'Failed to connect to server'}`, 'error');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Continue to Terminal →';
+            }
+        });
+
+        // Reset progress button
+        document.getElementById('reset-progress-btn').addEventListener('click', () => {
+            if (confirm('Are you sure you want to reset ALL your progress? This will clear all solved challenges and cannot be undone.')) {
+                localStorage.removeItem('ai_ctf_solved');
+                showMessage('All progress has been reset!', 'success');
+            }
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,60 @@
+# Environment variables
+.env
+*.env
+!.env.example
+.env.bak
+
+# Python (API)
+api/__pycache__/
+api/**/__pycache__/
+*.py[cod]
+*$py.class
+*.so
+api/build/
+api/dist/
+api/*.egg-info/
+.Python
+
+# Application logs
+api/logs/
+api/logs/*.log
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+
+# Docker
+docker-compose.override.yml
+*.pid
+*.seed
+*.pid.lock
+.dockerignore
+
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*~
+
+# Security & secrets
+*.pem
+*.key
+*.cert
+*.crt
+secrets/
+credentials/
+

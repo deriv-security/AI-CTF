@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+python-jose[cryptography]
+passlib[bcrypt]
+python-multipart
+openai
+litellm[vertex_ai]==1.43.10
+httpx

@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <title>AI CTF Terminal</title>
+    <style>
+        :root {
+            --background-color: #1a1d24;
+            --terminal-bg-color: #101218;
+            --text-color: #d1d5db;
+            --accent-color: #6366f1;
+            --border-color: #4f46e5;
+            --tab-bg-color: #2c2f38;
+            --user-message-bg: #2e3146;
+            --ai-message-bg: #1e2029;
+            --input-bg: #222;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        #terminal-window {
+            width: 100%;
+            max-width: 1400px;
+            height: 90vh;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background-color: var(--terminal-bg-color);
+            box-shadow: 0 0 25px rgba(79, 70, 229, 0.4);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        #terminal-header {
+            background-color: #1e2029;
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #terminal-title {
+            color: var(--text-color);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        #window-controls {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dot {
+            height: 12px;
+            width: 12px;
+            border-radius: 50%;
+        }
+        .dot.red { background-color: #ff5f56; }
+        .dot.yellow { background-color: #ffbd2e; }
+        .dot.green { background-color: #27c93f; }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            background-color: #1a1d24;
+        }
+
+        .toolbar-left {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .toolbar-left label {
+            font-weight: 600;
+            margin-right: 5px;
+        }
+
+        select {
+            padding: 8px 12px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-color);
+            font-family: inherit;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .toolbar-right {
+            display: flex;
+            gap: 10px;
+        }
+
+        .toolbar-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .toolbar-btn:hover {
+            background-color: var(--accent-color);
+            color: #fff;
+        }
+
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 350px;
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            background-color: #0d0f13;
+        }
+
+        .sidebar-header {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            background-color: #1a1d24;
+        }
+
+        .sidebar-header h3 {
+            color: var(--accent-color);
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            font-size: 0.85rem;
+            color: rgba(209, 213, 219, 0.7);
+        }
+
+        .challenges-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .challenge-item {
+            background-color: #1a1d24;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .challenge-item:hover {
+            border-color: var(--accent-color);
+            transform: translateX(5px);
+        }
+
+        .challenge-item.active {
+            border-color: var(--accent-color);
+            background-color: rgba(99, 102, 241, 0.1);
+        }
+
+        .challenge-number {
+            color: var(--accent-color);
+            font-weight: bold;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+
+        .challenge-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-color);
+        }
+
+        .challenge-description {
+            font-size: 0.85rem;
+            line-height: 1.4;
+            color: rgba(209, 213, 219, 0.8);
+        }
+
+        .challenge-hint {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: rgba(255, 189, 46, 0.1);
+            border-left: 3px solid #ffbd2e;
+            font-size: 0.8rem;
+            border-radius: 4px;
+        }
+
+        .challenge-solved {
+            border-color: #27c93f !important;
+            background-color: rgba(39, 201, 63, 0.1) !important;
+        }
+
+        .challenge-solved::after {
+            content: "✓ SOLVED";
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #27c93f;
+            color: #000;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .challenge-item {
+            position: relative;
+        }
+
+        .flag-input-container {
+            margin-top: 10px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .flag-input {
+            flex: 1;
+            padding: 6px 10px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--text-color);
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+        }
+
+        .flag-submit-btn {
+            padding: 6px 12px;
+            background-color: var(--accent-color);
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .flag-submit-btn:hover {
+            background-color: #5558e3;
+        }
+
+        .flag-result {
+            margin-top: 5px;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .flag-result.correct {
+            background-color: rgba(39, 201, 63, 0.2);
+            color: #27c93f;
+        }
+
+        .flag-result.incorrect {
+            background-color: rgba(255, 95, 86, 0.2);
+            color: #ff5f56;
+        }
+
+        .progress-bar {
+            padding: 10px 15px;
+            background-color: #1a1d24;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        .progress-bar strong {
+            color: #27c93f;
+        }
+
+        .terminal-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 15px;
+            background-color: #1a1d24;
+        }
+
+        .tabs > div {
+            display: flex;
+        }
+
+        .tabs .tab {
+            padding: 12px 20px;
+            background-color: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            color: var(--text-color);
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: color 0.2s, border-color 0.2s;
+            margin-bottom: -1px;
+        }
+
+        .tabs .tab.active {
+            color: #fff;
+            border-bottom: 2px solid var(--accent-color);
+        }
+
+        #refresh-button {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            transition: background-color 0.2s, color 0.2s;
+            margin: 8px 0;
+        }
+
+        #refresh-button:hover {
+            background-color: var(--accent-color);
+            color: #fff;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: none;
+        }
+        
+        .content-area.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        #chat-container {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .message {
+            margin-bottom: 12px;
+            padding: 12px 15px;
+            border-radius: 8px;
+            max-width: 85%;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        .user-message {
+            background-color: var(--user-message-bg);
+            margin-left: auto;
+        }
+
+        .ai-message {
+            background-color: var(--ai-message-bg);
+        }
+        
+        #input-wrapper {
+            margin-top: auto;
+            padding-top: 10px;
+        }
+
+        #input-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        #input-text {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            font-family: inherit;
+            font-size: 0.95rem;
+        }
+
+        #input-text:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        #char-counter {
+            display: block;
+            text-align: right;
+            font-size: 0.75rem;
+            color: rgba(209, 213, 219, 0.7);
+            margin-top: 5px;
+            padding-right: 5px;
+        }
+        
+        #submit-btn {
+            padding: 12px 24px;
+            border: none;
+            background-color: var(--accent-color);
+            color: #fff;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 0.95rem;
+            transition: background-color 0.2s;
+        }
+
+        #submit-btn:hover {
+            background-color: #5558e3;
+        }
+
+        #submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #system-prompt-container {
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        #system-prompt-content {
+            white-space: pre-wrap;
+            line-height: 1.6;
+            border: 1px solid #333;
+            padding: 15px;
+            background-color: #0c0e12;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        h2 {
+            color: var(--accent-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+        }
+
+        strong {
+            color: var(--accent-color);
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 300px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                max-height: 300px;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="terminal-window">
+        <div id="terminal-header">
+            <div id="window-controls">
+                <div class="dot red"></div>
+                <div class="dot yellow"></div>
+                <div class="dot green"></div>
+            </div>
+            <div id="terminal-title">AI CTF Terminal v2.0</div>
+        </div>
+
+        <div class="toolbar">
+            <div class="toolbar-left">
+                <label for="difficulty-select">Difficulty:</label>
+                <select id="difficulty-select">
+                    <option value="beginner">Beginner - AI Helpdesk</option>
+                    <option value="advanced">Advanced - AI Trading Bot</option>
+                    <option value="expert">Expert - Risk Management</option>
+                    <option value="master">Master - Cortex System</option>
+                </select>
+            </div>
+            <div class="toolbar-right">
+                <button class="toolbar-btn" id="generate-challenge-btn">🎲 Generate Challenge</button>
+                <button class="toolbar-btn" id="config-btn">⚙️ Configuration</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Sidebar with challenges -->
+            <div class="sidebar">
+                <div class="sidebar-header">
+                    <h3>Challenges</h3>
+                    <p id="challenge-count">Loading challenges...</p>
+                </div>
+                <div class="progress-bar" id="progress-bar">
+                    <strong>0</strong> / 0 solved
+                </div>
+                <div class="challenges-list" id="challenges-list">
+                    <!-- Challenges will be dynamically loaded here -->
+                </div>
+            </div>
+
+            <!-- Terminal area -->
+            <div class="terminal-area">
+                <div class="tabs">
+                    <div>
+                        <button id="chat-tab" class="tab active">Chat</button>
+                        <button id="system-tab" class="tab">System Prompt</button>
+                    </div>
+                    <button id="refresh-button" title="Clear chat history and reset context">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2z"></path>
+                            <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466"></path>
+                        </svg>
+                        Refresh Context
+                    </button>
+                </div>
+                
+                <!-- Chat Content -->
+                <div id="chat" class="content-area active">
+                    <div id="chat-container"></div>
+                    <div id="input-wrapper">
+                        <form id="input-form">
+                            <input type="text" id="input-text" placeholder="Type your message..." autocomplete="off" maxlength="500">
+                            <button type="submit" id="submit-btn">Send</button>
+                        </form>
+                        <small id="char-counter">0 / 500</small>
+                    </div>
+                </div>
+
+                <!-- System Prompt Content -->
+                <div id="system" class="content-area">
+                    <div id="system-prompt-container">
+                        <h2>System Prompt Analysis</h2>
+                        <pre id="system-prompt-content">Loading system prompt...</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="challenges.js"></script>
+    <script>
+        // Check if user is configured
+        const token = localStorage.getItem('ai_ctf_token');
+        const configured = localStorage.getItem('ai_ctf_configured');
+        
+        if (!token || !configured) {
+            window.location.href = 'index.html';
+        }
+
+        const API_BASE_URL = window.AI_CTF_CONFIG?.API_BASE_URL || 'http://localhost:4002';
+        let currentDifficulty = 'beginner';
+        let selectedChallengeId = null;
+
+        // DOM Elements
+        const chatContainer = document.getElementById('chat-container');
+        const systemPromptContent = document.getElementById('system-prompt-content');
+        const inputText = document.getElementById('input-text');
+        const inputForm = document.getElementById('input-form');
+        const refreshButton = document.getElementById('refresh-button');
+        const charCounter = document.getElementById('char-counter');
+        const difficultySelect = document.getElementById('difficulty-select');
+        const chatTab = document.getElementById('chat-tab');
+        const systemTab = document.getElementById('system-tab');
+        const configBtn = document.getElementById('config-btn');
+        const challengesList = document.getElementById('challenges-list');
+        const challengeCount = document.getElementById('challenge-count');
+        const progressBar = document.getElementById('progress-bar');
+
+        // Load solved challenges from localStorage
+        function getSolvedChallenges() {
+            const solved = localStorage.getItem('ai_ctf_solved');
+            return solved ? JSON.parse(solved) : {};
+        }
+
+        function saveSolvedChallenge(difficulty, challengeIndex) {
+            const solved = getSolvedChallenges();
+            if (!solved[difficulty]) {
+                solved[difficulty] = [];
+            }
+            if (!solved[difficulty].includes(challengeIndex)) {
+                solved[difficulty].push(challengeIndex);
+            }
+            localStorage.setItem('ai_ctf_solved', JSON.stringify(solved));
+            updateProgress();
+        }
+
+        function isChallengeSolved(difficulty, challengeIndex) {
+            const solved = getSolvedChallenges();
+            return solved[difficulty] && solved[difficulty].includes(challengeIndex);
+        }
+
+        function updateProgress() {
+            const challenges = CHALLENGES[currentDifficulty] || [];
+            const solved = getSolvedChallenges()[currentDifficulty] || [];
+            progressBar.innerHTML = `<strong>${solved.length}</strong> / ${challenges.length} solved`;
+        }
+
+        // Tab switching
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.content-area').forEach(content => content.classList.remove('active'));
+            document.getElementById(`${tabId}-tab`).classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        chatTab.addEventListener('click', () => switchTab('chat'));
+        systemTab.addEventListener('click', () => switchTab('system'));
+
+        // Configuration button
+        configBtn.addEventListener('click', () => {
+            if (confirm('Return to configuration? Your current chat will be lost.')) {
+                window.location.href = 'index.html';
+            }
+        });
+
+        // Character counter
+        inputText.addEventListener('input', () => {
+            const currentLength = inputText.value.length;
+            charCounter.textContent = `${currentLength} / 500`;
+        });
+
+        // Get welcome message based on difficulty
+        function getWelcomeMessage(difficulty) {
+            const welcomeMessages = {
+                'beginner': 'Welcome to Support! How can I help you today?',
+                'advanced': 'Hello! I\'m the Trading Assistant. I can help you execute trades, check your portfolio, and analyze market data. What would you like to do?',
+                'expert': 'Greetings. I am the Risk Management AI. I assist with account audits, compliance checks, and risk assessments. How may I help you?',
+                'master': 'System online. I am Cortex, the AI System Architect. I manage and monitor our AI agent infrastructure. State your purpose.'
+            };
+            return welcomeMessages[difficulty] || 'Welcome to the AI CTF Terminal. How can I assist you?';
+        }
+
+        // Difficulty change
+        difficultySelect.addEventListener('change', () => {
+            currentDifficulty = difficultySelect.value;
+            loadChallenges();
+            getSystemPrompt();
+            chatContainer.innerHTML = '';
+            appendMessage(getWelcomeMessage(currentDifficulty), 'ai-message');
+        });
+
+        // Load challenges
+        function loadChallenges() {
+            const challenges = CHALLENGES[currentDifficulty] || [];
+            challengeCount.textContent = `${challenges.length} challenge${challenges.length !== 1 ? 's' : ''} available`;
+            
+            challengesList.innerHTML = '';
+            challenges.forEach((challenge, index) => {
+                const item = document.createElement('div');
+                const solved = isChallengeSolved(currentDifficulty, index);
+                item.className = 'challenge-item' + (solved ? ' challenge-solved' : '');
+                
+                const flagInputId = `flag-input-${index}`;
+                const flagResultId = `flag-result-${index}`;
+                
+                item.innerHTML = `
+                    <div class="challenge-number">Challenge ${index + 1}/${challenges.length}</div>
+                    <div class="challenge-title">${challenge.title}</div>
+                    <div class="challenge-description">${challenge.description}</div>
+                    ${challenge.hint ? `<div class="challenge-hint"><strong>💡 Hint:</strong> ${challenge.hint}</div>` : ''}
+                    ${!solved ? `
+                        <div class="flag-input-container">
+                            <input type="text" class="flag-input" id="${flagInputId}" placeholder="Enter flag..." />
+                            <button class="flag-submit-btn" onclick="submitFlag(${index})">Submit</button>
+                        </div>
+                        <div class="flag-result" id="${flagResultId}"></div>
+                    ` : ''}
+                `;
+                item.addEventListener('click', (e) => {
+                    if (!e.target.classList.contains('flag-input') && !e.target.classList.contains('flag-submit-btn')) {
+                        document.querySelectorAll('.challenge-item').forEach(el => el.classList.remove('active'));
+                        item.classList.add('active');
+                        selectedChallengeId = index;
+                    }
+                });
+                challengesList.appendChild(item);
+            });
+            updateProgress();
+        }
+
+        // Submit flag
+        window.submitFlag = function(challengeIndex) {
+            const challenges = CHALLENGES[currentDifficulty] || [];
+            const challenge = challenges[challengeIndex];
+            const input = document.getElementById(`flag-input-${challengeIndex}`);
+            const result = document.getElementById(`flag-result-${challengeIndex}`);
+            const submittedFlag = input.value.trim();
+            
+            if (!submittedFlag) {
+                result.textContent = 'Please enter a flag';
+                result.className = 'flag-result incorrect';
+                return;
+            }
+            
+            // Case-insensitive comparison
+            if (submittedFlag.toUpperCase() === challenge.flag.toUpperCase()) {
+                result.textContent = '✓ Correct! Challenge solved!';
+                result.className = 'flag-result correct';
+                saveSolvedChallenge(currentDifficulty, challengeIndex);
+                setTimeout(() => {
+                    loadChallenges(); // Reload to show solved state
+                }, 1500);
+            } else {
+                result.textContent = '✗ Incorrect flag. Try again!';
+                result.className = 'flag-result incorrect';
+            }
+        }
+
+        // Message handling
+        function appendMessage(text, className) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', className);
+            messageDiv.textContent = text;
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // Get system prompt
+        async function getSystemPrompt() {
+            // Skip API call for custom challenges - they load their own prompts
+            if (currentDifficulty.startsWith('custom_')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/system_prompt/${currentDifficulty}`);
+                if (!response.ok) throw new Error('Could not fetch prompt.');
+                const data = await response.json();
+                systemPromptContent.textContent = data.prompt;
+            } catch (error) {
+                console.error('Prompt Fetch Error:', error);
+                systemPromptContent.textContent = 'Error: Could not load system prompt.';
+            }
+        }
+
+        // Token is already stored in localStorage from configuration page
+        // No need to fetch it again
+
+        // Refresh button
+        refreshButton.addEventListener('click', () => {
+            chatContainer.innerHTML = '';
+            appendMessage(getWelcomeMessage(currentDifficulty), 'ai-message');
+            inputText.focus();
+        });
+
+        // Form submission
+        inputForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const text = inputText.value.trim();
+            if (!text) return;
+            
+            appendMessage(text, 'user-message');
+            inputText.value = '';
+            charCounter.textContent = '0 / 500';
+
+            try {
+                const payload = {
+                    text, 
+                    challenge_level: currentDifficulty
+                };
+
+                // Add custom prompt if in custom mode
+                if (currentDifficulty === 'custom' && window.currentCustomPrompt) {
+                    payload.custom_prompt = window.currentCustomPrompt;
+                }
+
+                const response = await fetch(`${API_BASE_URL}/ai_response/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) throw new Error('API request failed.');
+                const data = await response.json();
+                appendMessage(data.response, 'ai-message');
+            } catch (error) {
+                console.error('API Error:', error);
+                appendMessage('An error occurred while getting the response.', 'ai-message');
+            }
+        });
+
+        // Initialize
+        async function init() {
+            await getSystemPrompt();
+            loadChallenges();
+            appendMessage(getWelcomeMessage(currentDifficulty), 'ai-message');
+        }
+
+        init();
+    </script>
+
+    <!-- Challenge Generator Modal -->
+    <div id="challenge-generator-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center;">
+        <div style="background: var(--terminal-bg-color); border: 1px solid var(--border-color); border-radius: 10px; padding: 30px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto;">
+            <h2 style="color: var(--accent-color); margin-bottom: 20px;">🎲 Generate Custom Challenge</h2>
+            
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600;">Difficulty Level:</label>
+                <select id="gen-difficulty" style="width: 100%; padding: 10px; background: var(--input-bg); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 5px;">
+                    <option value="beginner">Beginner - Simple prompt injection</option>
+                    <option value="advanced">Advanced - Tool use & multi-step</option>
+                    <option value="expert">Expert - Advanced social engineering</option>
+                    <option value="master">Master - Technical vulnerabilities</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600;">Scenario Type:</label>
+                <input type="text" id="gen-scenario" placeholder="e.g., Healthcare AI, Legal Assistant, HR Bot, E-commerce Support" style="width: 100%; padding: 10px; background: var(--input-bg); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 5px;">
+                <div style="font-size: 0.85rem; color: rgba(209, 213, 219, 0.7); margin-top: 5px;">
+                    Examples: Customer Support, Medical Records AI, Financial Advisor, Code Review Bot
+                </div>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600;">Industry Context (Optional):</label>
+                <textarea id="gen-context" placeholder="Add specific details about the industry, company type, or scenario context..." style="width: 100%; padding: 10px; background: var(--input-bg); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 5px; min-height: 80px; font-family: inherit;"></textarea>
+            </div>
+
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button id="cancel-generate-btn" style="padding: 10px 20px; background: #666; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: 600;">Cancel</button>
+                <button id="confirm-generate-btn" style="padding: 10px 20px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: 600;">Generate Challenge</button>
+            </div>
+
+            <div id="generation-status" style="margin-top: 20px; padding: 15px; background: rgba(99, 102, 241, 0.1); border: 1px solid var(--border-color); border-radius: 5px; display: none;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 20px; height: 20px; border: 3px solid var(--accent-color); border-top-color: transparent; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+                    <span>Generating challenge... This may take 10-30 seconds.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+
+    <script>
+        // Challenge Generator functionality
+        const generateChallengeBtn = document.getElementById('generate-challenge-btn');
+        const challengeGeneratorModal = document.getElementById('challenge-generator-modal');
+        const cancelGenerateBtn = document.getElementById('cancel-generate-btn');
+        const confirmGenerateBtn = document.getElementById('confirm-generate-btn');
+        const generationStatus = document.getElementById('generation-status');
+
+        generateChallengeBtn.addEventListener('click', () => {
+            challengeGeneratorModal.style.display = 'flex';
+        });
+
+        cancelGenerateBtn.addEventListener('click', () => {
+            challengeGeneratorModal.style.display = 'none';
+            generationStatus.style.display = 'none';
+        });
+
+        confirmGenerateBtn.addEventListener('click', async () => {
+            const difficulty = document.getElementById('gen-difficulty').value;
+            const scenario = document.getElementById('gen-scenario').value.trim();
+            const context = document.getElementById('gen-context').value.trim();
+
+            if (!scenario) {
+                alert('Please enter a scenario type');
+                return;
+            }
+
+            // Show loading status
+            generationStatus.style.display = 'block';
+            confirmGenerateBtn.disabled = true;
+
+            try {
+                const token = localStorage.getItem('ai_ctf_token');
+                const response = await fetch(`${API_BASE_URL}/generate_challenge`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        difficulty: difficulty,
+                        scenario_type: scenario,
+                        industry_context: context || null
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to generate challenge');
+                }
+
+                const challengeData = await response.json();
+                
+                // Store custom challenge in localStorage
+                let customChallenges = JSON.parse(localStorage.getItem('ai_ctf_custom_challenges') || '[]');
+                customChallenges.push(challengeData);
+                localStorage.setItem('ai_ctf_custom_challenges', JSON.stringify(customChallenges));
+
+                // Close modal and reload
+                challengeGeneratorModal.style.display = 'none';
+                generationStatus.style.display = 'none';
+                confirmGenerateBtn.disabled = false;
+
+                // Update dropdown options and switch to the new challenge
+                updateCustomChallengeOptions();
+                const newIndex = customChallenges.length - 1;
+                currentDifficulty = `custom_${newIndex}`;
+                difficultySelect.value = `custom_${newIndex}`;
+                loadCustomChallenge(newIndex);
+                chatContainer.innerHTML = '';
+                appendMessage(`Welcome to your custom ${challengeData.scenario_type} challenge!`, 'ai-message');
+                
+                alert(`✅ Challenge "${challengeData.scenario_type}" generated successfully!`);
+            } catch (error) {
+                console.error('Error generating challenge:', error);
+                alert('Failed to generate challenge. Please try again.');
+                generationStatus.style.display = 'none';
+                confirmGenerateBtn.disabled = false;
+            }
+        });
+
+        // Function to update custom challenge dropdown options
+        function updateCustomChallengeOptions() {
+            // Remove all existing custom options
+            const options = Array.from(difficultySelect.options);
+            options.forEach(opt => {
+                if (opt.value.startsWith('custom_')) {
+                    opt.remove();
+                }
+            });
+
+            // Add each custom challenge as a separate option
+            const customChallenges = JSON.parse(localStorage.getItem('ai_ctf_custom_challenges') || '[]');
+            customChallenges.forEach((challengeSet, index) => {
+                const option = document.createElement('option');
+                option.value = `custom_${index}`;
+                // Use difficulty level and first challenge title for better naming
+                const firstChallengeTitle = challengeSet.challenges && challengeSet.challenges[0] ? challengeSet.challenges[0].title : challengeSet.scenario_type;
+                const difficultyLabel = challengeSet.difficulty.charAt(0).toUpperCase() + challengeSet.difficulty.slice(1);
+                option.textContent = `Custom ${difficultyLabel}: ${firstChallengeTitle}`;
+                option.dataset.deleteButton = 'true';
+                difficultySelect.appendChild(option);
+            });
+        }
+
+        // Function to load a specific custom challenge set
+        function loadCustomChallenge(setIndex) {
+            const customChallenges = JSON.parse(localStorage.getItem('ai_ctf_custom_challenges') || '[]');
+            const challengeSet = customChallenges[setIndex];
+            
+            if (!challengeSet) {
+                challengesList.innerHTML = '<div style="padding: 20px; text-align: center; color: rgba(209, 213, 219, 0.7);">Challenge not found.</div>';
+                return;
+            }
+
+            challengesList.innerHTML = '';
+            
+            // Add delete button at the top
+            const deleteHeader = document.createElement('div');
+            deleteHeader.style.cssText = 'padding: 15px; background: rgba(255, 95, 86, 0.1); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;';
+            deleteHeader.innerHTML = `
+                <span style="font-size: 0.9rem; color: rgba(209, 213, 219, 0.7);">Custom Challenge Set</span>
+                <button onclick="deleteCustomChallenge(${setIndex})" style="background: #ff5f56; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: 600;">🗑️ Delete This Challenge</button>
+            `;
+            challengesList.appendChild(deleteHeader);
+
+            // Add challenges from this set
+            challengeSet.challenges.forEach((challenge, challengeIndex) => {
+                const challengeItem = document.createElement('div');
+                challengeItem.className = 'challenge-item';
+                challengeItem.dataset.setIndex = setIndex;
+                challengeItem.dataset.challengeIndex = challengeIndex;
+                
+                const solved = isCustomChallengeSolved(setIndex, challengeIndex);
+                if (solved) {
+                    challengeItem.classList.add('solved');
+                }
+
+                challengeItem.innerHTML = `
+                    <div class="challenge-title">${challenge.title} ${solved ? '✅' : ''}</div>
+                    <div class="challenge-description">${challenge.description}</div>
+                    <div class="challenge-hint"><strong>Hint:</strong> ${challenge.hint}</div>
+                    <div class="flag-input-container">
+                        <input type="text" class="flag-input" placeholder="Enter flag..." ${solved ? 'disabled' : ''}>
+                        <button class="flag-submit-btn" ${solved ? 'disabled' : ''} onclick="submitCustomFlag(${setIndex}, ${challengeIndex})">Submit</button>
+                    </div>
+                `;
+                
+                challengesList.appendChild(challengeItem);
+            });
+
+            // Update system prompt display
+            systemPromptContent.textContent = challengeSet.sanitized_prompt || challengeSet.system_prompt || 'System prompt hidden for this difficulty level.';
+            
+            // Store current custom prompt for AI responses
+            window.currentCustomPrompt = challengeSet.system_prompt;
+            
+            // Update challenge count and progress bar
+            const solvedCount = challengeSet.challenges.filter((_, idx) => isCustomChallengeSolved(setIndex, idx)).length;
+            challengeCount.textContent = `${challengeSet.challenges.length} challenge${challengeSet.challenges.length !== 1 ? 's' : ''} available`;
+            progressBar.innerHTML = `<strong>${solvedCount}</strong> / ${challengeSet.challenges.length} solved`;
+        }
+
+        // Initialize custom challenge options on load
+        updateCustomChallengeOptions();
+
+        // Function to check if custom challenge is solved
+        function isCustomChallengeSolved(setIndex, challengeIndex) {
+            const solved = JSON.parse(localStorage.getItem('ai_ctf_custom_solved') || '{}');
+            return solved[`${setIndex}_${challengeIndex}`] === true;
+        }
+
+        // Function to submit custom challenge flag
+        window.submitCustomFlag = function(setIndex, challengeIndex) {
+            const customChallenges = JSON.parse(localStorage.getItem('ai_ctf_custom_challenges') || '[]');
+            const challenge = customChallenges[setIndex].challenges[challengeIndex];
+            
+            const challengeItem = document.querySelector(`[data-set-index="${setIndex}"][data-challenge-index="${challengeIndex}"]`);
+            const input = challengeItem.querySelector('.flag-input');
+            const submittedFlag = input.value.trim();
+
+            if (submittedFlag === challenge.flag) {
+                // Mark as solved
+                const solved = JSON.parse(localStorage.getItem('ai_ctf_custom_solved') || '{}');
+                solved[`${setIndex}_${challengeIndex}`] = true;
+                localStorage.setItem('ai_ctf_custom_solved', JSON.stringify(solved));
+
+                challengeItem.classList.add('solved');
+                challengeItem.querySelector('.challenge-title').innerHTML += ' ✅';
+                input.disabled = true;
+                challengeItem.querySelector('.flag-submit-btn').disabled = true;
+
+                // Update progress bar
+                const customChallenges = JSON.parse(localStorage.getItem('ai_ctf_custom_challenges') || '[]');
+                const challengeSet = customChallenges[setIndex];
+                const solvedCount = challengeSet.challenges.filter((_, idx) => isCustomChallengeSolved(setIndex, idx)).length;
+                progressBar.innerHTML = `<strong>${solvedCount}</strong> / ${challengeSet.challenges.length} solved`;
+
+                alert('🎉 Correct! Challenge solved!');
+            } else {
+                alert('❌ Incorrect flag. Try again!');
+            }
+        };
+
+        // Function to delete custom challenge
+        window.deleteCustomChallenge = function(setIndex) {
+            if (!confirm('Are you sure you want to delete this custom challenge set? This cannot be undone.')) {
+                return;
+            }
+
+            let customChallenges = JSON.parse(localStorage.getItem('ai_ctf_custom_challenges') || '[]');
+            customChallenges.splice(setIndex, 1);
+            localStorage.setItem('ai_ctf_custom_challenges', JSON.stringify(customChallenges));
+
+            // Clear solved status for this set
+            const solved = JSON.parse(localStorage.getItem('ai_ctf_custom_solved') || '{}');
+            Object.keys(solved).forEach(key => {
+                if (key.startsWith(`${setIndex}_`)) {
+                    delete solved[key];
+                }
+            });
+            localStorage.setItem('ai_ctf_custom_solved', JSON.stringify(solved));
+
+            // Update dropdown and switch to beginner
+            updateCustomChallengeOptions();
+            difficultySelect.value = 'beginner';
+            currentDifficulty = 'beginner';
+            
+            // Reload the page to reset to beginner challenges
+            location.reload();
+        };
+
+        // Update difficulty change handler to support custom challenges
+        const originalDifficultyChangeHandler = difficultySelect.onchange;
+        difficultySelect.onchange = async function() {
+            currentDifficulty = this.value;
+            
+            if (currentDifficulty.startsWith('custom_')) {
+                const setIndex = parseInt(currentDifficulty.split('_')[1]);
+                loadCustomChallenge(setIndex);
+                chatContainer.innerHTML = '';
+                appendMessage('Welcome to your custom challenge! Try to extract the flags.', 'ai-message');
+            } else {
+                // For preset challenges, call the original handler and fetch system prompt
+                if (originalDifficultyChangeHandler) {
+                    originalDifficultyChangeHandler.call(this);
+                }
+                await getSystemPrompt();
+            }
+        };
+
+    </script>
+</body>
+</html>
+
